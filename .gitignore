@@ -1,0 +1,16 @@
+# Large raw dataset files (downloadable via notebook / Hugging Face)
+source/hugging-face/*.parquet
+source/hugging-face/*.csv
+source/hugging-face/*.json
+
+# Python / Jupyter artifacts
+__pycache__/
+*.py[cod]
+*$py.class
+.ipynb_checkpoints/
+.virtual_documents/
+
+# OS files
+.DS_Store
+Thumbs.db
+desktop.ini

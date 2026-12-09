@@ -1,0 +1,841 @@
+{
+  "dataset": {
+    "source": "FronkonGames/steam-games-dataset",
+    "n_raw": 154221,
+    "n_dedup": 154218,
+    "n_games_only": 153003,
+    "n_min_reviews_50": 30292,
+    "n_active_final": 20849,
+    "retention_pct_of_raw": 13.52,
+    "n_train": 16679,
+    "n_test": 4170,
+    "release_year_min": 1997,
+    "release_year_max": 2026,
+    "global_median_avg_playtime_hrs": 3.87,
+    "global_mean_avg_playtime_hrs": 15.16,
+    "global_median_sentiment_pct": 81.73,
+    "global_mean_sentiment_pct": 78.36,
+    "global_median_total_reviews": 451
+  },
+  "feature_engineering": {
+    "candidate_features": [
+      "sentiment_ratio",
+      "log_avg_playtime",
+      "log_med_playtime",
+      "playtime_skew_ratio",
+      "log_total_reviews",
+      "log_recommendations",
+      "log_peak_ccu",
+      "log_dlc_count",
+      "log_price",
+      "log_owners"
+    ],
+    "collinear_pairs_over_085": [
+      [
+        "log_avg_playtime",
+        "log_med_playtime",
+        0.9053
+      ]
+    ],
+    "dropped_redundant_features": [
+      "log_med_playtime",
+      "log_recommendations",
+      "log_owners"
+    ],
+    "final_cluster_features": [
+      "sentiment_ratio",
+      "log_avg_playtime",
+      "playtime_skew_ratio",
+      "log_total_reviews",
+      "log_peak_ccu",
+      "log_dlc_count",
+      "log_price"
+    ],
+    "max_remaining_abs_corr": 0.7727,
+    "pca_2d_explained_variance_pct": [
+      43.7,
+      16.47
+    ],
+    "pca_2d_cumulative_pct": 60.16
+  },
+  "top_12_genres": [
+    {
+      "genre": "Indie",
+      "game_count": 13801,
+      "median_avg_playtime_hrs": 3.48,
+      "mean_sentiment_pct": 78.81,
+      "median_peak_ccu": 1.0,
+      "mean_dlc_count": 1.37
+    },
+    {
+      "genre": "Action",
+      "game_count": 9107,
+      "median_avg_playtime_hrs": 3.7,
+      "mean_sentiment_pct": 77.29,
+      "median_peak_ccu": 1.0,
+      "mean_dlc_count": 1.64
+    },
+    {
+      "genre": "Adventure",
+      "game_count": 8818,
+      "median_avg_playtime_hrs": 3.83,
+      "mean_sentiment_pct": 79.12,
+      "median_peak_ccu": 1.0,
+      "mean_dlc_count": 1.14
+    },
+    {
+      "genre": "Casual",
+      "game_count": 6492,
+      "median_avg_playtime_hrs": 3.4,
+      "mean_sentiment_pct": 79.1,
+      "median_peak_ccu": 1.0,
+      "mean_dlc_count": 1.16
+    },
+    {
+      "genre": "Simulation",
+      "game_count": 5190,
+      "median_avg_playtime_hrs": 4.38,
+      "mean_sentiment_pct": 76.98,
+      "median_peak_ccu": 3.0,
+      "mean_dlc_count": 2.25
+    },
+    {
+      "genre": "Strategy",
+      "game_count": 4861,
+      "median_avg_playtime_hrs": 5.43,
+      "mean_sentiment_pct": 76.56,
+      "median_peak_ccu": 3.0,
+      "mean_dlc_count": 2.67
+    },
+    {
+      "genre": "RPG",
+      "game_count": 4843,
+      "median_avg_playtime_hrs": 5.68,
+      "mean_sentiment_pct": 77.97,
+      "median_peak_ccu": 2.0,
+      "mean_dlc_count": 3.31
+    },
+    {
+      "genre": "Free To Play",
+      "game_count": 1348,
+      "median_avg_playtime_hrs": 2.89,
+      "mean_sentiment_pct": 74.17,
+      "median_peak_ccu": 2.0,
+      "mean_dlc_count": 5.58
+    },
+    {
+      "genre": "Early Access",
+      "game_count": 1292,
+      "median_avg_playtime_hrs": 4.19,
+      "mean_sentiment_pct": 75.24,
+      "median_peak_ccu": 2.0,
+      "mean_dlc_count": 0.51
+    },
+    {
+      "genre": "Sports",
+      "game_count": 892,
+      "median_avg_playtime_hrs": 4.03,
+      "mean_sentiment_pct": 76.45,
+      "median_peak_ccu": 2.0,
+      "mean_dlc_count": 2.14
+    },
+    {
+      "genre": "Racing",
+      "game_count": 733,
+      "median_avg_playtime_hrs": 3.38,
+      "mean_sentiment_pct": 75.91,
+      "median_peak_ccu": 1.0,
+      "mean_dlc_count": 2.42
+    },
+    {
+      "genre": "Massively Multiplayer",
+      "game_count": 636,
+      "median_avg_playtime_hrs": 7.24,
+      "mean_sentiment_pct": 68.25,
+      "median_peak_ccu": 7.0,
+      "mean_dlc_count": 2.26
+    }
+  ],
+  "kmeans_sweep": [
+    {
+      "k": 2,
+      "inertia": 82628.3962,
+      "silhouette": 0.3493,
+      "davies_bouldin": 1.3496,
+      "calinski_harabasz": 6887.4225,
+      "min_cluster_pct": 24.5818
+    },
+    {
+      "k": 3,
+      "inertia": 71248.2983,
+      "silhouette": 0.1826,
+      "davies_bouldin": 1.6412,
+      "calinski_harabasz": 5325.3136,
+      "min_cluster_pct": 17.6749
+    },
+    {
+      "k": 4,
+      "inertia": 64632.6856,
+      "silhouette": 0.165,
+      "davies_bouldin": 1.6616,
+      "calinski_harabasz": 4482.3235,
+      "min_cluster_pct": 12.129
+    },
+    {
+      "k": 5,
+      "inertia": 58993.2731,
+      "silhouette": 0.1665,
+      "davies_bouldin": 1.6521,
+      "calinski_harabasz": 4081.3391,
+      "min_cluster_pct": 5.1862
+    },
+    {
+      "k": 6,
+      "inertia": 54351.7918,
+      "silhouette": 0.1668,
+      "davies_bouldin": 1.5644,
+      "calinski_harabasz": 3828.4659,
+      "min_cluster_pct": 3.7832
+    },
+    {
+      "k": 7,
+      "inertia": 50905.975,
+      "silhouette": 0.1655,
+      "davies_bouldin": 1.5221,
+      "calinski_harabasz": 3594.2133,
+      "min_cluster_pct": 3.4774
+    },
+    {
+      "k": 8,
+      "inertia": 47927.921,
+      "silhouette": 0.1681,
+      "davies_bouldin": 1.4524,
+      "calinski_harabasz": 3419.9731,
+      "min_cluster_pct": 3.4534
+    }
+  ],
+  "gmm_sweep": [
+    {
+      "k": 2,
+      "bic": 258560.8699,
+      "aic": 258012.6146,
+      "silhouette": 0.2686,
+      "davies_bouldin": 1.6038,
+      "calinski_harabasz": 5534.2555,
+      "min_cluster_pct": 34.3846
+    },
+    {
+      "k": 3,
+      "bic": 144477.0859,
+      "aic": 143650.8419,
+      "silhouette": 0.0706,
+      "davies_bouldin": 2.4658,
+      "calinski_harabasz": 3009.2202,
+      "min_cluster_pct": 19.0959
+    },
+    {
+      "k": 4,
+      "bic": 108889.5148,
+      "aic": 107785.2823,
+      "silhouette": 0.059,
+      "davies_bouldin": 3.1978,
+      "calinski_harabasz": 1983.0798,
+      "min_cluster_pct": 9.7248
+    },
+    {
+      "k": 5,
+      "bic": 107511.3372,
+      "aic": 106129.1161,
+      "silhouette": 0.058,
+      "davies_bouldin": 3.2596,
+      "calinski_harabasz": 1704.377,
+      "min_cluster_pct": 4.8684
+    },
+    {
+      "k": 6,
+      "bic": 107146.325,
+      "aic": 105486.1153,
+      "silhouette": 0.0491,
+      "davies_bouldin": 2.8868,
+      "calinski_harabasz": 1524.2634,
+      "min_cluster_pct": 3.7712
+    },
+    {
+      "k": 7,
+      "bic": 92001.632,
+      "aic": 90063.4337,
+      "silhouette": -0.0139,
+      "davies_bouldin": 2.5249,
+      "calinski_harabasz": 1378.5487,
+      "min_cluster_pct": 3.7172
+    },
+    {
+      "k": 8,
+      "bic": 86982.3078,
+      "aic": 84766.1208,
+      "silhouette": -0.0208,
+      "davies_bouldin": 3.4594,
+      "calinski_harabasz": 1116.2741,
+      "min_cluster_pct": 1.4329
+    }
+  ],
+  "dbscan_sweep": [
+    {
+      "eps": 0.656,
+      "n_clusters": 5,
+      "noise_pct": 62.38,
+      "max_cluster_pct": 32.7,
+      "sil_non_noise": -0.0672,
+      "dbi_non_noise": 1.3925,
+      "chi_non_noise": 54.172
+    },
+    {
+      "eps": 0.722,
+      "n_clusters": 3,
+      "noise_pct": 50.98,
+      "max_cluster_pct": 39.66,
+      "sil_non_noise": 0.0068,
+      "dbi_non_noise": 1.9524,
+      "chi_non_noise": 119.0019
+    },
+    {
+      "eps": 0.793,
+      "n_clusters": 4,
+      "noise_pct": 40.74,
+      "max_cluster_pct": 44.66,
+      "sil_non_noise": 0.0666,
+      "dbi_non_noise": 1.5558,
+      "chi_non_noise": 144.3488
+    },
+    {
+      "eps": 0.868,
+      "n_clusters": 2,
+      "noise_pct": 32.22,
+      "max_cluster_pct": 49.94,
+      "sil_non_noise": 0.1059,
+      "dbi_non_noise": 2.4962,
+      "chi_non_noise": 352.4753
+    },
+    {
+      "eps": 0.966,
+      "n_clusters": 2,
+      "noise_pct": 22.8,
+      "max_cluster_pct": 54.08,
+      "sil_non_noise": 0.1211,
+      "dbi_non_noise": 2.4257,
+      "chi_non_noise": 469.8834
+    },
+    {
+      "eps": 1.081,
+      "n_clusters": 1,
+      "noise_pct": 16.02,
+      "max_cluster_pct": 100.0,
+      "sil_non_noise": NaN,
+      "dbi_non_noise": NaN,
+      "chi_non_noise": NaN
+    },
+    {
+      "eps": 1.24,
+      "n_clusters": 1,
+      "noise_pct": 10.24,
+      "max_cluster_pct": 100.0,
+      "sil_non_noise": NaN,
+      "dbi_non_noise": NaN,
+      "chi_non_noise": NaN
+    },
+    {
+      "eps": 1.553,
+      "n_clusters": 1,
+      "noise_pct": 4.22,
+      "max_cluster_pct": 100.0,
+      "sil_non_noise": NaN,
+      "dbi_non_noise": NaN,
+      "chi_non_noise": NaN
+    }
+  ],
+  "best_k": 5,
+  "best_dbscan_eps": 0.966,
+  "model_comparison": [
+    {
+      "Algorithm": "K-Means (k=5)",
+      "Scope": "5k Benchmark",
+      "Clusters": 5,
+      "Noise_%": 0.0,
+      "Min_Cluster_%": 5.16,
+      "Silhouette": 0.1625,
+      "Davies_Bouldin": 1.6695,
+      "Calinski_Harabasz": 1173.76
+    },
+    {
+      "Algorithm": "Agglomerative Ward (k=5)",
+      "Scope": "5k Benchmark",
+      "Clusters": 5,
+      "Noise_%": 0.0,
+      "Min_Cluster_%": 2.5,
+      "Silhouette": 0.1118,
+      "Davies_Bouldin": 1.8511,
+      "Calinski_Harabasz": 910.83
+    },
+    {
+      "Algorithm": "DBSCAN (eps=0.966)",
+      "Scope": "5k Benchmark (non-noise)",
+      "Clusters": 2,
+      "Noise_%": 22.8,
+      "Min_Cluster_%": 23.12,
+      "Silhouette": 0.1211,
+      "Davies_Bouldin": 2.4257,
+      "Calinski_Harabasz": 469.88
+    },
+    {
+      "Algorithm": "GMM Full-Cov (k=5)",
+      "Scope": "5k Benchmark",
+      "Clusters": 5,
+      "Noise_%": 0.0,
+      "Min_Cluster_%": 4.74,
+      "Silhouette": 0.0537,
+      "Davies_Bouldin": 3.2554,
+      "Calinski_Harabasz": 476.52
+    },
+    {
+      "Algorithm": "K-Means (k=5)",
+      "Scope": "Full Train",
+      "Clusters": 5,
+      "Noise_%": 0.0,
+      "Min_Cluster_%": 5.19,
+      "Silhouette": 0.1668,
+      "Davies_Bouldin": 1.6521,
+      "Calinski_Harabasz": 4081.34
+    },
+    {
+      "Algorithm": "K-Means (k=5)",
+      "Scope": "Unseen Test",
+      "Clusters": 5,
+      "Noise_%": 0.0,
+      "Min_Cluster_%": 5.61,
+      "Silhouette": 0.1648,
+      "Davies_Bouldin": 1.6706,
+      "Calinski_Harabasz": 979.82
+    },
+    {
+      "Algorithm": "GMM Full-Cov (k=5)",
+      "Scope": "Full Train",
+      "Clusters": 5,
+      "Noise_%": 0.0,
+      "Min_Cluster_%": 4.87,
+      "Silhouette": 0.057,
+      "Davies_Bouldin": 3.2596,
+      "Calinski_Harabasz": 1704.38
+    },
+    {
+      "Algorithm": "GMM Full-Cov (k=5)",
+      "Scope": "Unseen Test",
+      "Clusters": 5,
+      "Noise_%": 0.0,
+      "Min_Cluster_%": 5.11,
+      "Silhouette": 0.0503,
+      "Davies_Bouldin": 3.2514,
+      "Calinski_Harabasz": 406.33
+    }
+  ],
+  "archetype_profiles": [
+    {
+      "cluster": 0,
+      "archetype": "Play-and-Quit Disappointments",
+      "count": 4017,
+      "pct_share": 19.27,
+      "median_avg_playtime_hrs": 2.78,
+      "mean_sentiment_pct": 54.84,
+      "median_peak_ccu": 0.0,
+      "median_total_reviews": 176.0,
+      "mean_dlc_count": 0.34,
+      "median_price_usd": 1.69,
+      "free_pct": 14.4,
+      "top_genres": "Indie, Action, Adventure"
+    },
+    {
+      "cluster": 1,
+      "archetype": "F2P & Hardcore-Tail Paradox",
+      "count": 1099,
+      "pct_share": 5.27,
+      "median_avg_playtime_hrs": 15.1,
+      "mean_sentiment_pct": 80.19,
+      "median_peak_ccu": 39.0,
+      "median_total_reviews": 5124.0,
+      "mean_dlc_count": 1.92,
+      "median_price_usd": 0.69,
+      "free_pct": 46.6,
+      "top_genres": "Action, Indie, Free To Play"
+    },
+    {
+      "cluster": 2,
+      "archetype": "Satisfied Long-Term Communities",
+      "count": 2214,
+      "pct_share": 10.62,
+      "median_avg_playtime_hrs": 17.08,
+      "mean_sentiment_pct": 84.88,
+      "median_peak_ccu": 145.0,
+      "median_total_reviews": 10769.0,
+      "mean_dlc_count": 13.12,
+      "median_price_usd": 9.74,
+      "free_pct": 3.6,
+      "top_genres": "Action, Indie, Adventure"
+    },
+    {
+      "cluster": 3,
+      "archetype": "Short & Acclaimed Indie Gems",
+      "count": 7273,
+      "pct_share": 34.88,
+      "median_avg_playtime_hrs": 1.88,
+      "mean_sentiment_pct": 83.7,
+      "median_peak_ccu": 0.0,
+      "median_total_reviews": 232.0,
+      "mean_dlc_count": 0.42,
+      "median_price_usd": 2.23,
+      "free_pct": 12.2,
+      "top_genres": "Indie, Adventure, Action"
+    },
+    {
+      "cluster": 4,
+      "archetype": "Premium Mid-Market Favorites",
+      "count": 6246,
+      "pct_share": 29.96,
+      "median_avg_playtime_hrs": 6.08,
+      "mean_sentiment_pct": 84.65,
+      "median_peak_ccu": 5.0,
+      "median_total_reviews": 847.5,
+      "mean_dlc_count": 0.86,
+      "median_price_usd": 7.79,
+      "free_pct": 0.8,
+      "top_genres": "Indie, Adventure, Action"
+    }
+  ],
+  "genre_lift_table": [
+    {
+      "genre": "Action",
+      "F2P & Hardcore-Tail Paradox": 1.2,
+      "Play-and-Quit Disappointments": 1.05,
+      "Premium Mid-Market Favorites": 0.9,
+      "Satisfied Long-Term Communities": 1.18,
+      "Short & Acclaimed Indie Gems": 0.97
+    },
+    {
+      "genre": "Adventure",
+      "F2P & Hardcore-Tail Paradox": 0.69,
+      "Play-and-Quit Disappointments": 0.93,
+      "Premium Mid-Market Favorites": 1.11,
+      "Satisfied Long-Term Communities": 0.91,
+      "Short & Acclaimed Indie Gems": 1.02
+    },
+    {
+      "genre": "Casual",
+      "F2P & Hardcore-Tail Paradox": 0.81,
+      "Play-and-Quit Disappointments": 1.06,
+      "Premium Mid-Market Favorites": 0.87,
+      "Satisfied Long-Term Communities": 0.51,
+      "Short & Acclaimed Indie Gems": 1.26
+    },
+    {
+      "genre": "Early Access",
+      "F2P & Hardcore-Tail Paradox": 0.78,
+      "Play-and-Quit Disappointments": 1.24,
+      "Premium Mid-Market Favorites": 1.26,
+      "Satisfied Long-Term Communities": 1.1,
+      "Short & Acclaimed Indie Gems": 0.65
+    },
+    {
+      "genre": "Free To Play",
+      "F2P & Hardcore-Tail Paradox": 5.87,
+      "Play-and-Quit Disappointments": 1.31,
+      "Premium Mid-Market Favorites": 0.1,
+      "Satisfied Long-Term Communities": 0.43,
+      "Short & Acclaimed Indie Gems": 1.05
+    },
+    {
+      "genre": "Indie",
+      "F2P & Hardcore-Tail Paradox": 0.66,
+      "Play-and-Quit Disappointments": 1.04,
+      "Premium Mid-Market Favorites": 0.98,
+      "Satisfied Long-Term Communities": 0.66,
+      "Short & Acclaimed Indie Gems": 1.15
+    },
+    {
+      "genre": "RPG",
+      "F2P & Hardcore-Tail Paradox": 1.28,
+      "Play-and-Quit Disappointments": 0.9,
+      "Premium Mid-Market Favorites": 1.19,
+      "Satisfied Long-Term Communities": 1.36,
+      "Short & Acclaimed Indie Gems": 0.74
+    },
+    {
+      "genre": "Simulation",
+      "F2P & Hardcore-Tail Paradox": 0.96,
+      "Play-and-Quit Disappointments": 1.05,
+      "Premium Mid-Market Favorites": 1.13,
+      "Satisfied Long-Term Communities": 1.26,
+      "Short & Acclaimed Indie Gems": 0.79
+    },
+    {
+      "genre": "Sports",
+      "F2P & Hardcore-Tail Paradox": 1.17,
+      "Play-and-Quit Disappointments": 0.99,
+      "Premium Mid-Market Favorites": 1.02,
+      "Satisfied Long-Term Communities": 1.06,
+      "Short & Acclaimed Indie Gems": 0.94
+    },
+    {
+      "genre": "Strategy",
+      "F2P & Hardcore-Tail Paradox": 1.33,
+      "Play-and-Quit Disappointments": 1.07,
+      "Premium Mid-Market Favorites": 1.12,
+      "Satisfied Long-Term Communities": 1.25,
+      "Short & Acclaimed Indie Gems": 0.73
+    }
+  ],
+  "top_paradox_games": [
+    {
+      "app_id": 892420,
+      "name": "\u61d2\u4eba\u4fee\u4ed9\u4f20",
+      "archetype": "F2P & Hardcore-Tail Paradox",
+      "avg_playtime_hours": 1060.4,
+      "med_playtime_hours": 179.7,
+      "sentiment_pct": 60.17,
+      "total_reviews": 1278,
+      "peak_ccu": 41,
+      "price": 3.99,
+      "dlc_count": 0,
+      "paradox_score": 4.969
+    },
+    {
+      "app_id": 3358510,
+      "name": "\u518d\u5237\u4e00\u628a2\uff1a\u91d1\u8272\u4f20\u8bf4",
+      "archetype": "Satisfied Long-Term Communities",
+      "avg_playtime_hours": 168.0,
+      "med_playtime_hours": 179.4,
+      "sentiment_pct": 43.79,
+      "total_reviews": 2704,
+      "peak_ccu": 172,
+      "price": 6.99,
+      "dlc_count": 1,
+      "paradox_score": 4.821
+    },
+    {
+      "app_id": 2336220,
+      "name": "Feed the Cups",
+      "archetype": "Satisfied Long-Term Communities",
+      "avg_playtime_hours": 39.7,
+      "med_playtime_hours": 12.2,
+      "sentiment_pct": 29.69,
+      "total_reviews": 13208,
+      "peak_ccu": 1161,
+      "price": 14.39,
+      "dlc_count": 0,
+      "paradox_score": 4.787
+    },
+    {
+      "app_id": 221020,
+      "name": "Towns",
+      "archetype": "Play-and-Quit Disappointments",
+      "avg_playtime_hours": 27.7,
+      "med_playtime_hours": 22.1,
+      "sentiment_pct": 26.63,
+      "total_reviews": 2801,
+      "peak_ccu": 4,
+      "price": 3.74,
+      "dlc_count": 0,
+      "paradox_score": 4.75
+    },
+    {
+      "app_id": 1832640,
+      "name": "Mirror 2: Project X",
+      "archetype": "F2P & Hardcore-Tail Paradox",
+      "avg_playtime_hours": 21.6,
+      "med_playtime_hours": 2.6,
+      "sentiment_pct": 24.61,
+      "total_reviews": 116712,
+      "peak_ccu": 11,
+      "price": 0.79,
+      "dlc_count": 11,
+      "paradox_score": 4.716
+    },
+    {
+      "app_id": 834910,
+      "name": "ATLAS",
+      "archetype": "F2P & Hardcore-Tail Paradox",
+      "avg_playtime_hours": 164.4,
+      "med_playtime_hours": 24.0,
+      "sentiment_pct": 47.36,
+      "total_reviews": 42534,
+      "peak_ccu": 468,
+      "price": 9.89,
+      "dlc_count": 1,
+      "paradox_score": 4.572
+    },
+    {
+      "app_id": 285380,
+      "name": "On The Road - The Truck Simulator",
+      "archetype": "F2P & Hardcore-Tail Paradox",
+      "avg_playtime_hours": 153.4,
+      "med_playtime_hours": 3.3,
+      "sentiment_pct": 48.44,
+      "total_reviews": 1125,
+      "peak_ccu": 4,
+      "price": 14.99,
+      "dlc_count": 0,
+      "paradox_score": 4.454
+    },
+    {
+      "app_id": 433350,
+      "name": "BlackShot: Mercenary Warfare FPS",
+      "archetype": "F2P & Hardcore-Tail Paradox",
+      "avg_playtime_hours": 261.0,
+      "med_playtime_hours": 2.0,
+      "sentiment_pct": 54.18,
+      "total_reviews": 3027,
+      "peak_ccu": 14,
+      "price": 0.0,
+      "dlc_count": 0,
+      "paradox_score": 4.431
+    },
+    {
+      "app_id": 681660,
+      "name": "Bless Online",
+      "archetype": "F2P & Hardcore-Tail Paradox",
+      "avg_playtime_hours": 43.5,
+      "med_playtime_hours": 6.5,
+      "sentiment_pct": 37.32,
+      "total_reviews": 9868,
+      "peak_ccu": 0,
+      "price": 0.0,
+      "dlc_count": 0,
+      "paradox_score": 4.347
+    },
+    {
+      "app_id": 578080,
+      "name": "PUBG: BATTLEGROUNDS",
+      "archetype": "F2P & Hardcore-Tail Paradox",
+      "avg_playtime_hours": 420.2,
+      "med_playtime_hours": 96.5,
+      "sentiment_pct": 60.54,
+      "total_reviews": 2741215,
+      "peak_ccu": 831036,
+      "price": 0.0,
+      "dlc_count": 0,
+      "paradox_score": 4.329
+    },
+    {
+      "app_id": 1816570,
+      "name": "\u6c5f\u6e56\u5341\u4e00",
+      "archetype": "Premium Mid-Market Favorites",
+      "avg_playtime_hours": 44.4,
+      "med_playtime_hours": 43.4,
+      "sentiment_pct": 38.51,
+      "total_reviews": 5443,
+      "peak_ccu": 2,
+      "price": 17.99,
+      "dlc_count": 0,
+      "paradox_score": 4.282
+    },
+    {
+      "app_id": 1504570,
+      "name": "Cultivation Tales",
+      "archetype": "Play-and-Quit Disappointments",
+      "avg_playtime_hours": 40.4,
+      "med_playtime_hours": 25.0,
+      "sentiment_pct": 37.58,
+      "total_reviews": 13639,
+      "peak_ccu": 7,
+      "price": 5.99,
+      "dlc_count": 0,
+      "paradox_score": 4.28
+    },
+    {
+      "app_id": 954850,
+      "name": "Kerbal Space Program 2",
+      "archetype": "Satisfied Long-Term Communities",
+      "avg_playtime_hours": 18.0,
+      "med_playtime_hours": 13.0,
+      "sentiment_pct": 29.55,
+      "total_reviews": 29384,
+      "peak_ccu": 62,
+      "price": 49.99,
+      "dlc_count": 0,
+      "paradox_score": 4.27
+    },
+    {
+      "app_id": 1289380,
+      "name": "Sheltered 2",
+      "archetype": "Premium Mid-Market Favorites",
+      "avg_playtime_hours": 91.8,
+      "med_playtime_hours": 171.7,
+      "sentiment_pct": 46.12,
+      "total_reviews": 2077,
+      "peak_ccu": 24,
+      "price": 3.99,
+      "dlc_count": 0,
+      "paradox_score": 4.265
+    },
+    {
+      "app_id": 368860,
+      "name": "Garbage Day",
+      "archetype": "Play-and-Quit Disappointments",
+      "avg_playtime_hours": 23.7,
+      "med_playtime_hours": 43.9,
+      "sentiment_pct": 32.71,
+      "total_reviews": 1125,
+      "peak_ccu": 0,
+      "price": 14.99,
+      "dlc_count": 0,
+      "paradox_score": 4.246
+    }
+  ],
+  "anti_bias_audit": {
+    "bootstrap_ari_mean": 0.8894,
+    "bootstrap_ari_std": 0.1025,
+    "bootstrap_nmi_mean": 0.8828,
+    "holdout_ari": 0.8473,
+    "holdout_nmi": 0.8209,
+    "holdout_hungarian_agreement_pct": 93.62,
+    "metadata_majority_baseline_pct": 34.88,
+    "metadata_cv_accuracy_pct": 49.94,
+    "metadata_cv_accuracy_std_pct": 0.73,
+    "metadata_cv_macro_f1_pct": 43.74,
+    "checks": [
+      {
+        "Check": "No Degenerate/Tiny Clusters (Min Cluster >= 3%)",
+        "Observed": "5.19%",
+        "Criterion": ">= 3.0%",
+        "Status": "PASS"
+      },
+      {
+        "Check": "Realistic Behavioral Silhouette (0.15 <= Sil < 0.85)",
+        "Observed": "0.1668",
+        "Criterion": "0.15 to 0.85 (no artificial >=0.95)",
+        "Status": "PASS"
+      },
+      {
+        "Check": "Train vs Unseen Test Silhouette Gap (< 0.03)",
+        "Observed": "0.0020",
+        "Criterion": "< 0.0300",
+        "Status": "PASS"
+      },
+      {
+        "Check": "Bootstrap Stability ARI (Honest & High, < 0.99)",
+        "Observed": "0.8894",
+        "Criterion": "0.70 to 0.98 (non-trivial)",
+        "Status": "PASS"
+      },
+      {
+        "Check": "Holdout Agreement (Strong, Not Artificial 100%)",
+        "Observed": "93.62%",
+        "Criterion": "75.0% to 96.0%",
+        "Status": "PASS"
+      },
+      {
+        "Check": "Leak-Free Metadata CV Accuracy (Above Baseline, < 95%)",
+        "Observed": "49.94% (base 34.9%)",
+        "Criterion": "> Baseline and < 95%",
+        "Status": "PASS"
+      }
+    ]
+  }
+}
