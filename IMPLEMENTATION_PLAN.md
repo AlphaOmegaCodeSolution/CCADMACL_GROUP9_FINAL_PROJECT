@@ -1,8 +1,8 @@
-# Implementation Plan — Identifying the Playtime and Review Sentiment Paradox in Steam Games using Unsupervised Machine Learning
+# Implementation Plan: Identifying the Playtime and Review Sentiment Paradox in Steam Games using Unsupervised Machine Learning
 
 **Course:** Advanced Machine Learning (`CCADMACL` / `COM243`)  
-**Assigned Field Topic:** Consumer Behavior & E-Commerce  
-**Group:** Group 9 *(Group Name: TBD — previously drafted as `TEAMBA` in proposal slides)*  
+**Assigned Field Topic:** Consumer Behavior and E-Commerce  
+**Group:** Group 9 *(Group Name: TBD, previously drafted as `TEAMBA` in proposal slides)*  
 **Group Leader:** Lasay, Francis Adrian M.  
 **Members:**
 - Dela Rosa, Mackie Dean L.
@@ -11,95 +11,93 @@
 - Talosig, Jay Arre P.
 
 **Primary Executable Notebook:** [steam_playtime_sentiment_paradox.ipynb](file:///c:/Users/flexycode/Desktop/CCADMACL_GROUP9_FINAL_PROJECT/notebooks/steam_playtime_sentiment_paradox.ipynb)  
+**Cleaned Dataset Export:** [steam_games_cleaned.csv](file:///c:/Users/flexycode/Desktop/CCADMACL_GROUP9_FINAL_PROJECT/outputs/steam_games_cleaned.csv)  
 **Verified Empirical Outputs:** [results_summary.json](file:///c:/Users/flexycode/Desktop/CCADMACL_GROUP9_FINAL_PROJECT/outputs/results_summary.json) | [top_paradox_games.csv](file:///c:/Users/flexycode/Desktop/CCADMACL_GROUP9_FINAL_PROJECT/outputs/top_paradox_games.csv)
 
 ---
 
-## 1. Project Charter & Consultation Revision Traceability
+## 1. Project Charter and Consultation Revision Traceability
 
-During consultation on the proposal documents ([Proposal Slides](file:///c:/Users/flexycode/Desktop/CCADMACL_GROUP9_FINAL_PROJECT/source/docs/White%20And%20Blue%20Modern%20Technology%20For%20Everyone%20Presentation.pdf) and [Consultation Notes](file:///c:/Users/flexycode/Desktop/CCADMACL_GROUP9_FINAL_PROJECT/source/asset/consultation/Advance%20Machine%20Learning%20Project.jpg)), the professor required specific terminology, scope, and anti-bias adjustments:
+Across two consultation rounds ([Proposal Slides](file:///c:/Users/flexycode/Desktop/CCADMACL_GROUP9_FINAL_PROJECT/source/docs/White%20And%20Blue%20Modern%20Technology%20For%20Everyone%20Presentation.pdf) and [Consultation Notes](file:///c:/Users/flexycode/Desktop/CCADMACL_GROUP9_FINAL_PROJECT/source/asset/consultation/Advance%20Machine%20Learning%20Project.jpg)), the professor required terminology updates, explicit data cleaning, stronger Silhouette separation, and strict anti-bias governance:
 
-| Item | Original Proposal Draft | Revised & Implemented Version |
+| Item | Previous Draft | Final Revised Implementation |
 |---|---|---|
-| **Project Title** | *"Playtime and Review Sentiment Paradox Discovery in Steam Games using Machine Learning"* | **"Identifying the Playtime and Review Sentiment Paradox in Steam Games using Unsupervised Machine Learning"** *(revised `"Discovery"` $\to$ `"Identifying"`)* |
-| **General Objective Verb** | *"To discover and analyze behavioral segments..."* | **"To identify and analyze behavioral segments where player playtime diverges from positive and negative review sentiment in Steam games using unsupervised machine learning techniques."** *(revised `"discover"` $\to$ `"identify"`)* |
-| **Specific Objectives 3 & 4** | Separate objectives for model building and evaluation | **Merged into Specific Objective 3 ("Comparison"):** build, train, and **compare** multiple unsupervised clustering algorithms (K-Means, Agglomerative Ward, DBSCAN, GMM) using Silhouette, Davies–Bouldin, Calinski–Harabasz, and PCA visualizations |
-| **Anti-Bias / Metric Integrity** | Risk of inflated metrics (`96–100%` or `1.00`) from data leakage or circular evaluation | Strict **6-Rule Anti-Bias & Leak-Free Validation Protocol** (80/20 split prior to transform fitting, domain-only activity filter, collinearity pruning, bootstrap stability, and disjoint-metadata CV audit) |
-| **Group Name** | Drafted as `TEAMBA` on proposal cover | **Group 9** *(Official Group Name: TBD)* |
+| **Project Title** | *"Playtime and Review Sentiment Paradox Discovery in Steam Games using Machine Learning"* | **"Identifying the Playtime and Review Sentiment Paradox in Steam Games using Unsupervised Machine Learning"** *(revised `"Discovery"` to `"Identifying"`)* |
+| **General Objective Verb** | *"To discover and analyze behavioral segments..."* | **"To identify and analyze behavioral segments where player playtime diverges from positive and negative review sentiment in Steam games using unsupervised machine learning techniques."** *(revised `"discover"` to `"identify"`)* |
+| **Specific Objectives 3 and 4** | Separate objectives for modeling and evaluation | **Merged into Specific Objective 3 (Comparison):** build, train, and compare K-Means, Agglomerative Ward, DBSCAN, and GMM using Silhouette, Davies-Bouldin, Calinski-Harabasz, and PCA |
+| **Data Cleaning** | Basic activity filtering without raw quality audit or CSV export | **Full 9-Stage Data Cleaning and Audit** (`9,415` incomplete rows dropped, `1,555` duplicates, `499` software utilities, `786` non-standalone entries, activity filters, IQR outlier diagnosis, exported `outputs/steam_games_cleaned.csv` with `0` nulls) |
+| **Silhouette Separation** | Unreduced 7D space yielded weak `Silhouette = 0.1668` (`DBI = 1.65`) | **4D `StandardScaler` + `PCA-2D` (`79.98%` variance, `Demo_3` Parts 6 and 7)** raised K-Means Silhouette to **`0.3634` Train / `0.3533` Test** (`+135.2%` over 7D baseline `0.1545`) and lowered DBI to **`0.8608`** |
+| **Anti-Bias Integrity** | Risk of inflated `96-100%` or `1.00` metrics | **6-Rule Anti-Bias Audit (All 6 PASS):** Bootstrap ARI = `0.9131`, Holdout Agreement = `89.17%`, Metadata CV = `42.06%` vs. `34.74%` baseline |
+| **Documentation Style** | Included em-dashes in prose | **Zero em-dashes** in `README.md`, `IMPLEMENTATION_PLAN.md`, and notebook markdown/titles |
 
 ---
 
 ## 2. Phased Technical Implementation Roadmap
 
-Aligned directly with the course curriculum (`Demo_3_Feature_Engineerin.ipynb`, `Demo_4_Unsupervised_Learning.ipynb`, and `Demo_5_Clustering_Algorithms.ipynb`):
+Aligned directly with `Demo_3_Feature_Engineerin.ipynb`, `Demo_4_Unsupervised_Learning.ipynb`, and `Demo_5_Clustering_Algorithms.ipynb`:
 
-### Phase 1: Data Acquisition, Cleaning & Activity Filtering (Objective 1)
-- **Source:** Official Hugging Face Parquet shards (`0000.parquet` and `0001.parquet`) of [`FronkonGames/steam-games-dataset`](https://huggingface.co/datasets/FronkonGames/steam-games-dataset) (`154,221` raw records, `46` schema columns).
-- **Schema Selection:** Load `21` behavioral, review, monetization, and metadata columns and normalize to `snake_case`.
-- **Transparent Domain Filtering Funnel:**
-  1. Deduplicate on `app_id` and drop missing titles (`154,218` remaining).
-  2. Exclude strictly non-game software/utility entries (`Utilities`, `Video Production`, `Audio Production`, etc., leaving `153,003` games).
-  3. Apply minimum review reliability threshold `total_reviews >= 50` (`30,292` games).
-  4. Require active engagement (`average_playtime_forever > 0` and `median_playtime_forever > 0`), yielding **`20,849` active Steam games (`13.52%` of raw catalog)**.
-- **Parsing:** Convert `estimated_owners` intervals to numeric midpoints, `release_date` to `release_year` (`1997–2026`), and comma-separated `genres`/`categories` into structured lists.
+### Phase 1: Data Collection, Cleaning, and Quality Audit (Objective 1)
+- Fetch official Hugging Face Parquet shards (`0000.parquet` and `0001.parquet`) of [`FronkonGames/steam-games-dataset`](https://huggingface.co/datasets/FronkonGames/steam-games-dataset) (`154,221` raw rows, `23` selected columns normalized to `snake_case`).
+- Audit missing values, duplicate IDs/names, zero-value inflation, negative prices, unparseable dates, and non-standalone title patterns.
+- Execute the 9-stage cleaning funnel (`154,221` -> `144,806` non-null -> `143,251` deduplicated -> `142,752` games only -> `141,966` standalone -> `105,553` valid owners -> `22,250` with `>=100` reviews -> `17,585` with `>=10m` avg and median playtime -> **`11,866` live active games with `peak_ccu >= 1`**).
+- Run IQR outlier diagnostics on raw playtime, reviews, CCU, DLC count, and price; export clean snapshot to `outputs/steam_games_cleaned.csv` (`0` nulls).
 
-### Phase 2: Exploratory Data Analysis & Consumer Loyalty Drivers (Objective 2)
-- Quantify heavy right-skew across engagement counts (`avg_playtime_hours` median `3.87h` vs mean `15.16h`; `sentiment_ratio` median `81.73%`).
-- Aggregate engagement and loyalty metrics across the **Top 12 Steam Genres** (`Indie`, `Action`, `Adventure`, `Casual`, `Simulation`, `Strategy`, `RPG`, `Free To Play`, `Early Access`, `Sports`, `Racing`, `Massively Multiplayer`) to isolate retention vs. friction patterns (e.g., *Massively Multiplayer* holds the highest median playtime at `7.24h` alongside the lowest mean positive sentiment at `68.25%`).
-- Inspect full pairwise correlations across `10` candidate behavioral features.
+### Phase 2: Exploratory Data Analysis and Consumer Loyalty Drivers (Objective 2)
+- Compute descriptive statistics and skewness across engagement, review, concurrency, pricing, and ownership metrics.
+- Aggregate engagement and loyalty metrics across the Top 12 Steam genres (identifying *Massively Multiplayer* as the leading genre paradox: `13.26 hrs` median playtime and `33.0` median CCU vs. `71.27%` mean sentiment).
+- Inspect pairwise correlations across 11 candidate features (`|r| > 0.80` redundancies flagged).
 
-### Phase 3: Feature Engineering, Collinearity Pruning & Leak-Free Preprocessing (`Demo_3`)
-- **Log1p & Ratio Engineering:** Construct `sentiment_ratio`, `log_avg_playtime`, `log_med_playtime`, `playtime_skew_ratio = log1p(avg_playtime / (med_playtime + 1))`, `log_total_reviews`, `log_recommendations`, `log_peak_ccu`, `log_dlc_count`, `log_price`, and `log_owners`.
-- **Collinearity Pruning (`|r| > 0.85`):** Drop `log_med_playtime` (`r = 0.9053` with `log_avg_playtime`), `log_recommendations`, and `log_owners`, leaving **`7` orthogonal behavioral features** with maximum pairwise `|r| = 0.7727`:
-  `['sentiment_ratio', 'log_avg_playtime', 'playtime_skew_ratio', 'log_total_reviews', 'log_peak_ccu', 'log_dlc_count', 'log_price']`.
-- **Strict 80/20 Train/Test Split (`random_state=42`):** Split into `16,679` training and `4,170` unseen test games **before** fitting `0.5th/99.5th` winsorization clipping bounds, `StandardScaler`, and `PCA` (`60.16%` 2D cumulative variance: `PC1 = 43.70%`, `PC2 = 16.47%`).
+### Phase 3: Feature Engineering, Standardization, and PCA Compression (`Demo_3`)
+- Select 4 core behavioral dimensions (`sentiment_ratio`, `log_avg_playtime`, `log_total_reviews`, `log_peak_ccu`, max `|r| = 0.7412`).
+- Perform a strict **80/20 Train/Test split** (`9,492` train / `2,374` test) **prior** to fitting `1st-99th` percentile winsorization, `StandardScaler`, and `PCA(n_components=2)` (`79.98%` variance retained: `PC1 = 55.53%`, `PC2 = 24.45%`).
+- Run an ablation benchmark comparing unreduced 7D `StandardScaler` (`Sil = 0.1545`, `DBI = 1.6978`) against the 4D `PCA-2D` pipeline (`Sil = 0.3634`, `DBI = 0.8608`).
 
-### Phase 4: Multi-Algorithm Clustering & Comparison (`Demo_4` & `Demo_5` — Objective 3)
-- **K-Means (`k = 2..8`, `n_init=20`):** Evaluate Elbow Inertia, Silhouette, Davies–Bouldin (DBI), Calinski–Harabasz (CHI), and minimum cluster share. Select **`k = 5`** (highest Silhouette among domain-eligible `k >= 4` with `min_cluster_pct >= 5%`).
-- **Hierarchical / Agglomerative Clustering (Ward Linkage):** Plot truncated dendrogram (`n = 1,500` subsample) and evaluate `k = 5` on a shared `5,000`-game deterministic benchmark.
-- **DBSCAN (`min_samples = 14`):** Sweep $k$-distance percentiles (`20th–90th`); select `eps = 0.966`, capturing `2` dense cores while flagging `22.80%` sparse/extreme titles as noise (`-1`).
-- **Gaussian Mixture Model (GMM, Full Covariance, `k = 2..8`):** Track BIC/AIC and compare `k = 5` soft probabilistic clustering against K-Means, Ward, and DBSCAN.
+### Phase 4: Multi-Algorithm Clustering and Comparison (`Demo_4` and `Demo_5`, Objective 3)
+- **K-Means (`k = 2` to `8`, `n_init = 30`):** Evaluate Elbow Inertia, Silhouette, DBI, CHI, and minimum cluster share; select **`k = 5`** (`Sil = 0.3634` Train / `0.3533` Test, `DBI = 0.8608`, `min = 11.57%`).
+- **Agglomerative Hierarchical Clustering (Ward Linkage):** Truncated dendrogram (`n = 1,500`) and shared `4,000`-game benchmark (`Sil = 0.3499`, `DBI = 0.9679`).
+- **DBSCAN (`min_samples = 20`):** `k`-distance sweep selecting `eps = 0.3184` (`2` clusters, `5.75%` noise, non-noise `Sil = 0.4347`, `CHI = 106.65`).
+- **Gaussian Mixture Model (Full Covariance, `k = 2` to `8`):** Evaluate BIC, AIC, and internal metrics (`k = 5` `Sil = 0.2744` Full Train, `DBI = 1.1443`).
 
-### Phase 5: Behavioral Archetype Interpretation & Paradox Identification
-- Profile all `5` K-Means clusters in original units (playtime hours, sentiment %, peak CCU, total reviews, DLC count, price, free-to-play %, top genres).
-- Apply **Genre-to-Archetype Lift Analysis** (analogous to `Demo_4` association rules) to measure which genres are over-represented in each archetype (`Free To Play` achieves a **`5.87x` lift** in the *F2P & Hardcore-Tail Paradox* cluster).
-- Compute a post-hoc diagnostic `paradox_score = z(log_avg_playtime) - z(sentiment_ratio)` (never used in clustering) to extract high-playtime / low-sentiment paradox exemplars (e.g., *PUBG: BATTLEGROUNDS*, *ATLAS*, *Mirror 2: Project X*, *Kerbal Space Program 2*).
+### Phase 5: Behavioral Archetype Profiling, Genre Lift, and Paradox Identification
+- Profile all 5 K-Means clusters across playtime, sentiment, CCU, reviews, negative reviews, DLCs, price, free-to-play %, and top genres.
+- Compute Genre-to-Archetype Lift (`Free To Play` reaches `2.13x` lift in *High-Playtime / Polarized-Sentiment Paradox*).
+- Compute post-hoc `paradox_score = z(log_avg_playtime) - z(sentiment_ratio)` and export the top 15 paradox titles to `outputs/top_paradox_games.csv`.
 
-### Phase 6: Anti-Bias, Stability & Generalization Audit
-- Execute 4 quantitative integrity checks (Bootstrap Resample Stability, Out-of-Sample Holdout Transfer Agreement, Leak-Free Disjoint-Metadata 5-Fold CV Predictability, and Automated Red-Flag Thresholds) to prove results are non-leaked, stable, and free of artificial `96–100%` or `1.00` bias.
+### Phase 6: Anti-Bias, Stability, and Generalization Audit
+- Validate all 6 quantitative integrity checks: Balanced cluster sizes (`11.57%`), Realistic strong Silhouette (`0.3634`), Train/Test Silhouette gap (`0.0101`), Bootstrap ARI (`0.9131 +/- 0.0483`), Out-of-sample Holdout Agreement (`89.17%`), and Leak-free 31-feature Disjoint Metadata CV (`42.06%` vs. `34.74%` baseline).
 
 ---
 
-## 3. Anti-Bias & Metric Integrity Governance Rules
+## 3. Anti-Bias and Metric Integrity Governance Rules
 
-| Rule | Why It Prevents Bias | Implemented Enforcement |
+| Rule | Purpose | Observed Verification |
 |---|---|---|
-| **1. Zero Preprocessing Leakage** | Fitting scalers or quantile clippers on the full dataset leaks test distribution statistics into training. | `train_test_split(test_size=0.20)` precedes winsorization, `StandardScaler`, `PCA`, and all clustering fits. |
-| **2. Realistic Internal Metric Bounds** | On continuous consumer datasets, Silhouette `>= 0.95` only occurs from tiny outlier-blob clusters or trivial 1D thresholds. | Require `0.15 <= Silhouette < 0.85` and `min_cluster_pct >= 3%` (observed Full Train `Sil = 0.1668`, `min_cluster = 5.19%`). |
-| **3. Target Stability Band (`~85–95%`, never `1.00`)** | Perfect `1.00` stability or `96–100%` agreement signals deterministic threshold rules or duplicate leakage rather than real clustering. | Observed Bootstrap ARI = `0.8894`, Holdout Hungarian Agreement = `93.62%` (both naturally inside the non-trivial target band). |
-| **4. No Circular Label Classification** | Training a supervised classifier on clustering inputs to predict cluster labels yields ~98–100% by tautology. | External predictability uses **only 30 disjoint metadata features** (genres, categories, OS, release year, achievements, `is_free`), yielding `49.94%` CV accuracy vs. `34.88%` majority baseline. |
-| **5. Transparent Activity Filtering** | Tuning review thresholds to maximize Silhouette is cherry-picking. | Fixed domain rule (`total_reviews >= 50`, positive playtime) justified solely by statistical review reliability. |
-| **6. Full Sweep Disclosure** | Hiding unfavorable $k$ or failing algorithms misleads reviewers. | Report all $k \in \{2..8\}$, all DBSCAN $\varepsilon$ sweeps (`22.8%` noise), and lower GMM/Ward Silhouette values honestly. |
+| **1. Zero Preprocessing Leakage** | Prevents test distribution stats from leaking into training | 80/20 split precedes winsorization, `StandardScaler`, and `PCA` |
+| **2. Strong Non-Artifact Silhouette** | Avoids degenerate tiny outlier blobs yielding `>=0.95` | `Sil = 0.3634` Train / `0.3533` Test, `min cluster = 11.57%` (**PASS**) |
+| **3. Honest Stability Band (`< 0.98` / `< 96%`)** | Confirms stability is genuine rather than trivial `1.00` rules | Bootstrap `ARI = 0.9131`, Holdout Agreement = `89.17%` (**PASS**) |
+| **4. Non-Circular External Validation** | Forbids classifying cluster IDs from clustering inputs | 31 disjoint metadata features: `42.06%` CV vs. `34.74%` base (**PASS**) |
+| **5. Domain-Only Cleaning** | Prevents cherry-picking thresholds for higher metrics | 9 neutral quality/activity rules documented in full (**PASS**) |
+| **6. Full Disclosure** | Reports all algorithms, noise %, and ablation baseline | Unreduced 7D baseline (`0.1545`), GMM (`0.2679`), and DBSCAN (`5.75%` noise) reported honestly (**PASS**) |
 
 ---
 
-## 4. Group 9 Role & Responsibility Matrix
+## 4. Group 9 Role and Responsibility Matrix
 
 | Member | Role | Core Responsibilities |
 |---|---|---|
-| **Lasay, Francis Adrian M.** | Group Leader & Pipeline Lead | Project coordination, Hugging Face Parquet ingestion, leak-free preprocessing pipeline, and GitHub repository documentation |
-| **Dela Rosa, Mackie Dean L.** | EDA & Feature Engineering Lead | Activity filtering funnel, genre loyalty analysis, `log1p` transforms, and `|r| > 0.85` collinearity pruning |
-| **Galvez, Clifford Ais S.** | Unsupervised Modeling Lead | K-Means $k$-sweep, Hierarchical Ward dendrogram, DBSCAN $k$-distance tuning, and GMM comparison |
-| **Masirag, Gabrielle Joshua R.** | Validation & Anti-Bias Lead | Bootstrap ARI/NMI stability runs, unseen holdout transfer audit, and leak-free disjoint-metadata CV check |
-| **Talosig, Jay Arre P.** | Visualization & Archetype Lead | PCA projections, centroid heatmaps, Playtime–Sentiment Paradox quadrant mapping, and final presentation slides |
+| **Lasay, Francis Adrian M.** | Group Leader and Pipeline Lead | Project coordination, Hugging Face Parquet ingestion, leak-free pipeline, and repository documentation |
+| **Dela Rosa, Mackie Dean L.** | Data Cleaning and EDA Lead | 9-stage cleaning audit, `steam_games_cleaned.csv`, IQR outlier check, and genre loyalty analysis |
+| **Galvez, Clifford Ais S.** | Unsupervised Modeling Lead | K-Means sweep, Ward dendrogram, DBSCAN `k`-distance tuning, GMM comparison, and ablation check |
+| **Masirag, Gabrielle Joshua R.** | Validation and Anti-Bias Lead | Bootstrap ARI/NMI stability, unseen holdout transfer check, and disjoint-metadata 5-fold CV |
+| **Talosig, Jay Arre P.** | Visualization and Manuscript Lead | Figures `01` to `10`, archetype profiling, paradox quadrant mapping, and final manuscript assembly |
 
 ---
 
-## 5. Risk Register & Mitigation
+## 5. Risk Register and Mitigation
 
 | Risk | Likelihood | Impact | Mitigation Implemented |
 |---|---|---|---|
-| **Heavy feature collinearity distorting Euclidean distances** | High | High | Pruned `log_med_playtime`, `log_recommendations`, and `log_owners`, capping max pairwise `|r|` at `0.7727`. |
-| **Live-service mega-outliers pulling K-Means centroids** | High | Medium | Applied `0.5th–99.5th` percentile winsorization fit on training data only (`Demo_3` best practice). |
-| **Non-game Steam software skewing playtime outliers** | Medium | Medium | Excluded software-only categories (`Utilities`, `Video Production`, etc., `1,215` apps) prior to modeling. |
-| **Professor rejecting artificially inflated `96–100%` metrics** | High | Critical | Enforced 6-rule anti-bias audit proving `Sil = 0.1668`, Bootstrap ARI = `0.8894`, Holdout Agreement = `93.62%`, and Metadata CV = `49.94%`. |
+| **Incomplete or non-game Steam entries corrupting clusters** | High | High | Dropped `9,415` missing-meta rows, `1,555` duplicates, `499` utilities, and `786` non-standalone listings |
+| **Euclidean dilution from sparse zero-inflated features** | High | High | Ablation benchmarked 7D (`Sil = 0.1545`) vs. 4D `StandardScaler` + `PCA-2D` (`Sil = 0.3634`, `+135.2%`) |
+| **Extreme live-service outliers distorting centroids** | High | Medium | Train-only `1st-99th` percentile winsorization applied before `StandardScaler` |
+| **Inflated `96-100%` or `1.00` bias rejected during defense** | High | Critical | All 6 anti-bias checks PASS (`Sil = 0.3634`, `ARI = 0.9131`, Holdout = `89.17%`, Metadata CV = `42.06%`) |

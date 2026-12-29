@@ -1,7 +1,7 @@
 # Identifying the Playtime and Review Sentiment Paradox in Steam Games using Unsupervised Machine Learning
 
-> **Advanced Machine Learning (`CCADMACL` / `COM243ML`) — Group 9 Final Project**  
-> **Assigned Field Topic:** Consumer Behavior & E-Commerce  
+> **Advanced Machine Learning (`CCADMACL` / `COM243`), Group 9 Final Project**  
+> **Assigned Field Topic:** Consumer Behavior and E-Commerce  
 > **Group Name:** *TBD (Group 9)*  
 > **Dataset:** [`FronkonGames/steam-games-dataset`](https://huggingface.co/datasets/FronkonGames/steam-games-dataset) (Hugging Face)
 
@@ -19,11 +19,11 @@
 
 ---
 
-## Project Overview & Motivation
+## Project Overview and Motivation
 
-In digital e-commerce and gaming platforms like Steam, **high playtime is traditionally assumed to reflect high consumer satisfaction**. However, platform telemetry reveals a striking **Playtime–Sentiment Paradox**: many titles accumulate massive average player hours and active concurrent user bases alongside overwhelmingly mixed or negative review ratios—driven by live-service friction, aggressive monetization, server instability, or love-hate competitive loops—while short narrative or indie games earn 95%+ positive acclaim in under two hours.
+In digital e-commerce and gaming platforms such as Steam, high playtime is commonly treated as a proxy for high consumer satisfaction. However, Steam telemetry reveals a persistent **Playtime and Review Sentiment Paradox**: certain titles sustain hundreds of hours of player engagement and large concurrent audiences despite mixed or negative review ratios, often driven by live-service friction, monetization controversies, update fatigue, or love-hate competitive loops. Meanwhile, shorter indie and narrative games routinely achieve 90% to 99% positive ratings in only a few hours.
 
-This project applies **unsupervised machine learning** (without pre-labeled ground-truth tiers) to `154,221` Steam catalog entries—cleaned down to `20,849` actively played and reviewed games—to uncover, compare, and validate distinct consumer behavior archetypes across playtime, sentiment, concurrency, monetization, and genre structure.
+Following faculty consultation, this final revision adds a full **data cleaning and quality audit**, exports a standalone cleaned CSV snapshot ([steam_games_cleaned.csv](file:///c:/Users/flexycode/Desktop/CCADMACL_GROUP9_FINAL_PROJECT/outputs/steam_games_cleaned.csv)), and upgrades the clustering pipeline to a leak-free **4D `StandardScaler` and `PCA-2D` representation** aligned with `Demo_3` Parts 6 and 7. This refinement removes noisy zero-inflated dimensions, raises K-Means Silhouette by **+135.2%** (`0.1545` to `0.3634` on Full Train) while halving Davies-Bouldin (`1.6978` to `0.8608`), and satisfies all six anti-bias validation checks with zero artificial `96-100%` or `1.00` inflation.
 
 ---
 
@@ -33,65 +33,97 @@ This project applies **unsupervised machine learning** (without pre-labeled grou
 To **identify** and analyze behavioral segments where player playtime diverges from positive and negative review sentiment in Steam games using unsupervised machine learning techniques.
 
 ### Specific Objectives
-1. **Data Collection & Preprocessing:** Collect, clean, and preprocess the Steam Games Dataset by excluding non-game utilities and inactive titles, handling missing values, and engineering sentiment ratios and log-scaled engagement features.
-2. **Consumer Loyalty & Feature Analysis:** Analyze player engagement metrics—including average and median playtime, recommendations, positive and negative reviews, peak concurrent users (`peak_ccu`), DLC counts, and game genres—to identify key factors associated with consumer loyalty versus dissatisfaction.
-3. **Unsupervised Model Development & Comparison:** Build, train, and compare unsupervised clustering models (**K-Means**, **Agglomerative Hierarchical Ward**, **DBSCAN**, and **Gaussian Mixture Models**) using internal validation metrics (Silhouette, Davies–Bouldin, Calinski–Harabasz) and dimensionality reduction visualizations (PCA) to segment Steam games into distinct behavioral archetypes—including high-playtime / low-sentiment paradox titles, play-and-quit disappointments, and satisfied long-term communities.
+1. **Data Collection, Cleaning, and Preprocessing:** Collect, clean, audit, and preprocess the Steam Games Dataset by handling missing values, removing duplicate and non-game listings, filtering inactive titles, diagnosing outliers, and engineering sentiment ratios and log-scaled engagement features.
+2. **Consumer Loyalty and Feature Analysis:** Analyze player engagement metrics, including average and median playtime, recommendations, positive and negative reviews, peak concurrent users (`peak_ccu`), DLC counts, and game genres, to identify key factors associated with consumer loyalty versus dissatisfaction.
+3. **Unsupervised Model Development and Comparison:** Build, train, and compare unsupervised clustering models (**K-Means**, **Agglomerative Hierarchical Ward**, **DBSCAN**, and **Gaussian Mixture Models**) using internal validation metrics (Silhouette, Davies-Bouldin, Calinski-Harabasz) and dimensionality reduction visualizations (PCA) to segment Steam games into distinct behavioral archetypes, including high-playtime / polarized-sentiment paradox titles, play-and-quit disappointments, and high-scale long-term communities.
 
 ---
 
-## Pipeline Architecture & Anti-Bias Protocol
+## Pipeline Architecture and Anti-Bias Protocol
 
 ```mermaid
 flowchart LR
-    A["Hugging Face Parquet<br/>(154,221 Raw Entries)"] --> B["Domain Filtering<br/>(20,849 Active Games)"]
-    B --> C["Feature Engineering<br/>& Collinearity Pruning (|r|<=0.77)"]
-    C --> D["Strict 80/20 Split<br/>(16,679 Train / 4,170 Test)"]
-    D --> E["Train-Only Winsorization<br/>+ StandardScaler + PCA"]
+    A["Hugging Face Parquet<br/>(154,221 Raw Entries)"] --> B["9-Stage Data Cleaning<br/>(11,866 Active Games, 0 Nulls)"]
+    B --> C["4 Core Features<br/>(max |r| = 0.7412)"]
+    C --> D["Strict 80/20 Split<br/>(9,492 Train / 2,374 Test)"]
+    D --> E["Train-Only Winsorize (1%-99%)<br/>+ StandardScaler + PCA-2D (80.0%)"]
     E --> F["4-Model Comparison<br/>K-Means | Ward | DBSCAN | GMM"]
     F --> G["5 Behavioral Archetypes<br/>& Genre Lift Analysis"]
-    F --> H["Anti-Bias & Stability Audit<br/>Bootstrap | Holdout | Metadata CV"]
+    F --> H["6-Check Anti-Bias Audit<br/>Bootstrap | Holdout | Metadata CV"]
 ```
 
-### Anti-Bias & Leak-Free Integrity Rules
-To prevent inflated, artificial metrics (`96–100%` or `1.00`) and ensure scientific rigor:
-1. **Zero Data Leakage:** Winsorization (`0.5th–99.5th` percentiles), `StandardScaler`, and `PCA` are fit **only on the 80% training split** (`16,679` games) and applied to the unseen 20% test split (`4,170` games).
-2. **Domain-Only Filtering:** Inactive titles are removed strictly via neutral activity criteria (`total_reviews >= 50`, `average_playtime_forever > 0`, `median_playtime_forever > 0`), never tuned to inflate Silhouette scores.
-3. **Collinearity Pruning (`|r| > 0.85`):** Redundant magnitude features (`log_med_playtime`, `log_recommendations`, `log_owners`) are dropped so distance metrics do not double-count popularity (`max remaining |r| = 0.7727`).
-4. **No Circular Label Evaluation:** Cluster quality is never "tested" by training a supervised model on the clustering inputs. Instead, external validity is audited via **30 disjoint metadata features** (genres, categories, OS support, release year, achievements, `is_free`), and out-of-sample stability is kept in a realistic **~85–95% (`0.85–0.95`)** band rather than an artificial `1.00`.
+### Anti-Bias and Leak-Free Integrity Rules
+To prevent inflated, artificial metrics (`96-100%` or `1.00`) and ensure manuscript-ready scientific rigor:
+1. **Zero Data Leakage:** Winsorization (`1st-99th` percentiles), `StandardScaler`, and `PCA` are fit **only on the 80% training split** (`9,492` games) and applied identically to the unseen 20% test split (`2,374` games).
+2. **Domain-Only Data Cleaning:** Missing records, duplicate titles, software utilities, non-standalone listings (playtests, demos, soundtracks, servers, SDKs), and inactive apps are removed strictly via neutral domain rules rather than metric chasing.
+3. **Winsorization Over Silent Deletion:** Legitimate mega-hit outliers (identified via IQR diagnostics) are clipped at training `1st-99th` bounds instead of being silently deleted.
+4. **Collinearity Control and PCA Compression:** Redundant proxies (`log_med_playtime`, `log_owners`, `log_negative`) are excluded from clustering inputs, and `PCA(n_components=2)` retains **`79.98%`** of variance across the 4 core features (aligned with `Demo_3` Part 7).
+5. **No Circular Label Evaluation:** External predictability is audited using **31 disjoint metadata features** (top 15 genres, top 10 categories, OS support, release year, achievements, and `is_free`), never the clustering inputs.
+6. **Honest Multi-Metric Reporting:** Every sweep (`k = 2` to `8`), DBSCAN noise share, ablation baseline, bootstrap stability ARI, holdout agreement, and metadata CV score is reported transparently.
 
 ---
 
-## Dataset & Feature Engineering Summary
+## Comprehensive Data Cleaning and Quality Audit (Objective 1)
 
-- **Repository:** [FronkonGames/steam-games-dataset](https://huggingface.co/datasets/FronkonGames/steam-games-dataset) (official Hugging Face Parquet shards `0000.parquet` & `0001.parquet`)
-- **Release Years Covered:** `1997 – 2026`
-- **Global Active Baseline (`n = 20,849`):** Median Average Playtime = **`3.87 hrs`** (Mean = `15.16 hrs`), Median Positive Sentiment = **`81.73%`** (Mean = `78.36%`), Median Reviews = **`451`**
+### Raw Dataset Diagnostics (`154,221` Rows)
+- **Missing Values:** `genres` (`8,438`, `5.47%`), `categories` (`8,977`, `5.82%`), `developers` (`8,466`, `5.49%`), `publishers` (`8,952`, `5.80%`), and `name` (`3`, `<0.01%`).
+- **Duplicates and Non-Standalone Entries:** `1,605` duplicate trimmed titles, `3` empty names, `0` duplicate `app_id` rows, and `9,021` regex-matched non-standalone listings (playtests, demos, soundtracks, OSTs, dedicated servers, SDKs, betas, benchmarks, and prologues).
+- **Zero-Value Inflation:** `71,004` zero-review titles (`46.0%`), `128,607` zero-playtime titles (`83.4%`), `134,498` zero-CCU titles (`87.2%`), `130,557` zero-DLC titles (`84.7%`), and `45,879` rows with `estimated_owners = "0 - 0"`.
+- **Integrity Checks:** `0` negative prices and `0` unparseable release dates.
 
-### Data Cleaning & Filtering Funnel
+### 9-Stage Data Cleaning and Retention Funnel
 
-| Stage | Games Remaining | % of Raw Catalog |
-|---|---:|---:|
-| Raw Hugging Face Dataset | 154,221 | 100.00% |
-| After Deduplication & Valid Title | 154,218 | 100.00% |
-| Exclude Non-Game Software/Utilities | 153,003 | 99.21% |
-| Active Review Threshold (`total_reviews >= 50`) | 30,292 | 19.64% |
-| **Active Playtime Filter (`avg > 0` & `median > 0`)** | **20,849** | **13.52%** |
+| Stage | Removed | Remaining | % of Raw Catalog |
+|---|---:|---:|---:|
+| 1. Raw Hugging Face Dataset | 0 | 154,221 | 100.00% |
+| 2. Drop Missing Name / Genres / Categories | 9,415 | 144,806 | 93.90% |
+| 3. Deduplicate AppID and Canonical Name (Keep Most Reviewed) | 1,555 | 143,251 | 92.89% |
+| 4. Exclude Non-Game Software and Utilities | 499 | 142,752 | 92.56% |
+| 5. Exclude Playtests, Demos, OSTs, Servers, and SDKs | 786 | 141,966 | 92.05% |
+| 6. Exclude Unowned Listings (`estimated_owners != "0 - 0"`) | 36,413 | 105,553 | 68.44% |
+| 7. Review Reliability (`total_reviews >= 100`) | 83,303 | 22,250 | 14.43% |
+| 8. Meaningful Playtime (`avg` and `median >= 10 min`) | 4,665 | 17,585 | 11.40% |
+| **9. Live Active Player Base (`peak_ccu >= 1`)** | **5,719** | **11,866** | **7.69%** |
 
-### Final Orthogonal Clustering Features (7 Dimensions)
+The final cleaned cohort covers **`11,866` standalone active Steam games** (`1997` to `2026`) with **`0` remaining null values**, exported to [steam_games_cleaned.csv](file:///c:/Users/flexycode/Desktop/CCADMACL_GROUP9_FINAL_PROJECT/outputs/steam_games_cleaned.csv). Global cleaned baselines are **`5.87 hrs`** median average playtime (mean **`18.36 hrs`**), **`85.03%`** median positive sentiment (mean **`82.13%`**), and **`1,173`** median total reviews.
 
-| Feature | Definition | Behavioral Role |
-|---|---|---|
-| `sentiment_ratio` | `positive / (positive + negative)` | Player satisfaction & review valence |
-| `log_avg_playtime` | `log1p(average_playtime_forever)` | Long-run time commitment |
-| `playtime_skew_ratio` | `log1p(avg_playtime / (median_playtime + 1))` | Hardcore-tail retention vs. casual drop-off |
-| `log_total_reviews` | `log1p(positive + negative)` | Overall market & review scale |
-| `log_peak_ccu` | `log1p(peak_ccu)` | Live concurrent community activity |
-| `log_dlc_count` | `log1p(dlc_count)` | Post-launch monetization & expansion depth |
-| `log_price` | `log1p(price)` | Retail price tier (separates Free-to-Play from premium) |
+### IQR Outlier Diagnosis (Retained for Winsorization and Log Scaling)
 
-![EDA Distributions and Top Genres](outputs/figures/01_eda_distributions_and_genres.png)
+| Feature | Q1 | Median | Q3 | Upper IQR Fence | Upper Outliers | Outlier % |
+|---|---:|---:|---:|---:|---:|---:|
+| `avg_playtime_hours` | 2.93 | 5.87 | 13.77 | 30.02 | 1,275 | 10.74% |
+| `total_reviews` | 418.25 | 1,173.00 | 4,036.00 | 9,462.62 | 1,675 | 14.12% |
+| `peak_ccu` | 2.00 | 7.00 | 36.00 | 87.00 | 1,959 | 16.51% |
+| `dlc_count` | 0.00 | 0.00 | 1.00 | 2.50 | 1,884 | 15.88% |
+| `price` | 1.99 | 4.99 | 9.99 | 21.99 | 573 | 4.83% |
+
+![Data Cleaning Funnel, EDA Distributions, and Top 12 Genres](outputs/figures/01_eda_distributions_and_genres.png)
 
 ![Candidate Feature Correlation Matrix](outputs/figures/02_feature_correlation_heatmap.png)
+
+---
+
+## Feature Engineering and PCA Compression (`Demo_3` Parts 6 and 7)
+
+Correlation auditing across 11 candidate features revealed four redundant pairs above `|r| > 0.80`: `log_total_reviews` vs. `log_negative` (`r = 0.8900`), `log_total_reviews` vs. `log_owners` (`r = 0.8554`), `log_negative` vs. `log_owners` (`r = 0.8262`), and `log_avg_playtime` vs. `log_med_playtime` (`r = 0.8231`).
+
+To avoid Euclidean dilution from sparse zero-inflated attributes (`dlc_count`, `price`), the clustering model uses **4 core behavioral dimensions** (`max |r| = 0.7412`):
+- `sentiment_ratio`: positive review proportion (`positive / total_reviews`)
+- `log_avg_playtime`: `log1p(average_playtime_forever)`
+- `log_total_reviews`: `log1p(total_reviews)`
+- `log_peak_ccu`: `log1p(peak_ccu)`
+
+After train-only `1st-99th` percentile winsorization and `StandardScaler`, `PCA(n_components=2)` retains **`79.98%`** of total variance (**`PC1 = 55.53%`** capturing engagement and scale; **`PC2 = 24.45%`** capturing review sentiment with a `+0.958` loading on `sentiment_ratio`).
+
+![PCA Scree Plot and Feature Loadings](outputs/figures/03_pca_scree_and_loadings.png)
+
+### Ablation Comparison: Baseline Unreduced 7D vs. Cleaned 4D `PCA-2D` (`K-Means, k=5`)
+
+| Pipeline Configuration | Train Silhouette | Test Silhouette | Train DBI (lower better) | Train CHI (higher better) |
+|---|---:|---:|---:|---:|
+| Baseline Unreduced 7D `StandardScaler` | 0.1545 | 0.1580 | 1.6978 | 2,068.14 |
+| **Cleaned 4D `StandardScaler` + `PCA-2D`** | **0.3634** | **0.3533** | **0.8608** | **7,698.77** |
+| **Net Improvement** | **+0.2088 (+135.2%)** | **+0.1953 (+123.6%)** | **-0.8370 (-49.3%)** | **+5,630.63 (+272.3%)** |
 
 ---
 
@@ -99,82 +131,102 @@ To prevent inflated, artificial metrics (`96–100%` or `1.00`) and ensure scien
 
 ### 1. Consumer Loyalty Across Top 12 Steam Genres (Objective 2)
 
-- **Highest Engagement / Lowest Sentiment Paradox:** **Massively Multiplayer** titles log the highest median average playtime (**`7.24 hrs`**) and highest median peak CCU (**`7.0`**) among top genres, yet suffer the **lowest mean positive sentiment (`68.25%`)**.
-- **Deep Single-Player & Franchise Loyalty:** **RPG (`5.68 hrs`, `77.97%` positive, `3.31` avg DLCs)**, **Strategy (`5.43 hrs`, `76.56%`, `2.67` DLCs)**, and **Simulation (`4.38 hrs`, `76.98%`, `2.25` DLCs)** drive sustained long-term retention.
-- **High-Satisfaction Bite-Sized Titles:** **Adventure (`3.83 hrs`, `79.12%`)**, **Casual (`3.40 hrs`, `79.10%`)**, and **Indie (`3.48 hrs`, `78.81%`)** maintain the strongest review sentiment despite shorter sessions.
+| Genre | Active Games | Median Avg Playtime | Mean Sentiment | Median Peak CCU | Mean DLCs |
+|---|---:|---:|---:|---:|---:|
+| **Indie** | 7,029 | 4.83 hrs | 83.42% | 5.0 | 2.26 |
+| **Action** | 5,058 | 5.63 hrs | 81.26% | 7.0 | 2.56 |
+| **Adventure** | 4,938 | 5.38 hrs | 83.04% | 6.0 | 1.66 |
+| **Simulation** | 3,326 | 7.14 hrs | 80.69% | 10.0 | 3.28 |
+| **Casual** | 3,292 | 4.60 hrs | 83.72% | 5.0 | 1.88 |
+| **Strategy** | 3,215 | 8.10 hrs | 79.75% | 10.0 | 3.82 |
+| **RPG** | 3,195 | 8.62 hrs | 80.74% | 9.0 | 4.69 |
+| **Free To Play** | 844 | 6.28 hrs | 75.19% | 15.0 | 8.61 |
+| **Early Access** | 764 | 6.98 hrs | 80.77% | 13.5 | 0.68 |
+| **Sports** | 501 | 7.13 hrs | 80.06% | 8.0 | 3.44 |
+| **Massively Multiplayer** | 456 | **13.26 hrs** | **71.27%** | **33.0** | 3.09 |
+| **Racing** | 412 | 5.88 hrs | 80.53% | 8.0 | 3.96 |
 
-### 2. Multi-Algorithm Clustering Comparison (Objective 3)
+**Massively Multiplayer** games clearly embody the platform paradox at the genre level: they record the highest median playtime (**`13.26 hrs`**) and highest median peak CCU (**`33.0`**), yet suffer the lowest mean positive sentiment (**`71.27%`**).
 
-We swept $k \in \{2..8\}$ for K-Means and GMM, generated a Ward Hierarchical dendrogram (`n = 1,500`), and tuned DBSCAN (`min_samples = 14`, selecting `eps = 0.966`). Selecting **`k = 5`** (the highest Silhouette among domain-eligible `k >= 4` partitions with `min_cluster_pct >= 5%`) gives the following apples-to-apples comparison on the shared `5,000`-game benchmark and full splits:
+### 2. Multi-Algorithm Unsupervised Clustering Comparison (Objective 3)
 
-| Algorithm | Scope | Clusters | Noise % | Min Cluster % | Silhouette ($\uparrow$) | Davies–Bouldin ($\downarrow$) | Calinski–Harabasz ($\uparrow$) |
+We swept `k = 2` to `8` for K-Means and GMM, built a Ward hierarchical dendrogram (`n = 1,500`), and tuned DBSCAN (`min_samples = 20`, selecting `eps = 0.3184`). Selecting **`k = 5`** yields balanced clusters (`min = 11.57%`) while isolating a dedicated **High-Playtime / Polarized-Sentiment Paradox** segment distinct from both high-scale loyal communities and low-playtime disappointments.
+
+| Algorithm | Scope | Clusters | Noise % | Min Cluster % | Silhouette (higher better) | Davies-Bouldin (lower better) | Calinski-Harabasz (higher better) |
 |---|---|---:|---:|---:|---:|---:|---:|
-| **K-Means (`k=5`)** | **5k Benchmark** | **5** | **0.00%** | **5.16%** | **0.1625** | **1.6695** | **1,173.76** |
-| Agglomerative Ward (`k=5`) | 5k Benchmark | 5 | 0.00% | 2.50% | 0.1118 | 1.8511 | 910.83 |
-| DBSCAN (`eps=0.966`) | 5k Benchmark (non-noise) | 2 | 22.80% | 23.12% | 0.1211 | 2.4257 | 469.88 |
-| GMM Full-Cov (`k=5`) | 5k Benchmark | 5 | 0.00% | 4.74% | 0.0537 | 3.2554 | 476.52 |
-| **K-Means (`k=5`)** | **Full Train (`n=16,679`)** | **5** | **0.00%** | **5.19%** | **0.1668** | **1.6521** | **4,081.34** |
-| **K-Means (`k=5`)** | **Unseen Test (`n=4,170`)** | **5** | **0.00%** | **5.61%** | **0.1648** | **1.6706** | **979.82** |
+| **K-Means (`k=5`)** | **4k Benchmark** | **5** | **0.00%** | **11.62%** | **0.3601** | **0.8632** | **3,222.21** |
+| Agglomerative Ward (`k=5`) | 4k Benchmark | 5 | 0.00% | 7.40% | 0.3499 | 0.9679 | 2,595.26 |
+| DBSCAN (`eps=0.3184`) | 4k Benchmark (non-noise) | 2 | 5.75% | 0.55% | 0.4347 | 0.4579 | 106.65 |
+| GMM Full-Cov (`k=5`) | 4k Benchmark | 5 | 0.00% | 5.22% | 0.2679 | 1.1540 | 2,357.33 |
+| **K-Means (`k=5`)** | **Full Train (`n=9,492`)** | **5** | **0.00%** | **11.57%** | **0.3634** | **0.8608** | **7,698.77** |
+| **K-Means (`k=5`)** | **Unseen Test (`n=2,374`)** | **5** | **0.00%** | **12.09%** | **0.3533** | **0.8589** | **1,877.11** |
 
-**K-Means (`k=5`)** outperforms Agglomerative Ward, DBSCAN, and GMM across all three internal metrics while generalizing cleanly to unseen test data (`Silhouette` difference = `0.0020`).
+While DBSCAN achieves a higher non-noise Silhouette (`0.4347`), it merges 93.7% of active games into one dense blob plus a tiny 0.55% outlier pocket (`CHI = 106.65`). **K-Means (`k=5`)** delivers the strongest balanced multi-archetype segmentation across all internal criteria and generalizes cleanly to unseen test data (`Silhouette` gap = `0.0101`).
 
-![K-Means Selection Metrics](outputs/figures/04_kmeans_k_selection.png)
+![K-Means k-Selection Metrics](outputs/figures/04_kmeans_k_selection.png)
+
+![Hierarchical Clustering Ward Dendrogram](outputs/figures/05_hierarchical_dendrogram.png)
+
+![DBSCAN k-Distance Plot](outputs/figures/06_dbscan_kdistance.png)
 
 ![Multi-Algorithm PCA Comparison](outputs/figures/07_algorithm_comparison_pca.png)
 
-### 3. Discovered Behavioral Archetypes & Genre Lift
+### 3. Discovered Behavioral Archetypes and Genre Lift
 
-| Cluster | Behavioral Archetype | Games | Share | Median Avg Playtime | Mean Sentiment | Median Peak CCU | Median Reviews | Mean DLCs | Median Price | Free % |
-|---:|---|---:|---:|---:|---:|---:|---:|---:|---:|---:|
-| **0** | **Play-and-Quit Disappointments** | 4,017 | 19.27% | 2.78 hrs | **54.84%** | 0.0 | 176 | 0.34 | \$1.69 | 14.4% |
-| **1** | **F2P & Hardcore-Tail Paradox** | 1,099 | 5.27% | **15.10 hrs** | 80.19% | 39.0 | 5,124 | 1.92 | \$0.69 | **46.6%** |
-| **2** | **Satisfied Long-Term Communities** | 2,214 | 10.62% | **17.08 hrs** | **84.88%** | **145.0** | **10,769** | **13.12** | \$9.74 | 3.6% |
-| **3** | **Short & Acclaimed Indie Gems** | 7,273 | 34.88% | **1.88 hrs** | 83.70% | 0.0 | 232 | 0.42 | \$2.23 | 12.2% |
-| **4** | **Premium Mid-Market Favorites** | 6,246 | 29.96% | 6.08 hrs | 84.65% | 5.0 | 848 | 0.86 | \$7.79 | 0.8% |
+| Cluster | Behavioral Archetype | Games | Share | Median Avg Playtime | Mean Sentiment | Median Peak CCU | Median Reviews | Median Neg Reviews | Mean DLCs | Median Price | Free % |
+|---:|---|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|
+| **0** | **Short & Acclaimed Indie Gems** | 4,122 | 34.74% | 2.94 hrs | 86.92% | 2.0 | 486.0 | 57.0 | 0.80 | \$4.19 | 6.5% |
+| **1** | **High-Scale Long-Term Communities** | 1,502 | 12.66% | **27.51 hrs** | 87.24% | **448.0** | **23,563.5** | 2,545.5 | **12.01** | \$7.99 | 14.0% |
+| **2** | **Play-and-Quit Disappointments** | 1,848 | 15.57% | 3.79 hrs | **63.16%** | 2.0 | 420.5 | 147.0 | 1.13 | \$2.99 | 13.5% |
+| **3** | **Acclaimed Mid-Tier Favorites** | 2,992 | 25.21% | 7.85 hrs | **90.16%** | 19.0 | 2,820.5 | 247.0 | 1.81 | \$5.99 | 5.6% |
+| **4** | **High-Playtime / Polarized-Sentiment Paradox** | 1,402 | 11.82% | **14.17 hrs** | **70.41%** | 22.0 | 2,329.5 | 632.5 | 5.61 | \$5.99 | **17.7%** |
 
-**Key Behavioral Insights:**
-- **Playtime Skew (`z = +3.08`) Drives the F2P Paradox:** Cluster 1 (*F2P & Hardcore-Tail Paradox*, `46.6%` free-to-play, **`5.87x` Free-To-Play genre lift**) exhibits extreme divergence between mean and median playtime—where a dedicated competitive/grinding tail invests hundreds of hours while casual entrants churn with polarized reviews.
-- **DLC Ecosystem Signals Loyal Communities:** Cluster 2 (*Satisfied Long-Term Communities*) averages **`13.12` DLCs**, `145` median peak CCU, `10,769` median reviews, and `84.88%` positive sentiment (`RPG` lift `1.36x`, `Simulation` lift `1.26x`, `Strategy` lift `1.25x`).
-- **Disappointments Churn Early:** Cluster 0 (*Play-and-Quit Disappointments*, `19.27%` of active games) suffers **`54.84%`** mean sentiment and drops off at `2.78 hrs` median average playtime (`Early Access` lift `1.24x`, `Free To Play` lift `1.31x`).
+**Genre-to-Archetype Lift Highlights:**
+- **High-Playtime / Polarized-Sentiment Paradox (Cluster 4):** Over-represented by **Free To Play (`2.13x` lift)**, **Sports (`1.60x`)**, **RPG (`1.38x`)**, **Strategy (`1.34x`)**, **Simulation (`1.30x`)**, and **Early Access (`1.26x`)**.
+- **High-Scale Long-Term Communities (Cluster 1):** Over-represented by **Free To Play (`1.59x`)**, **Action (`1.26x`)**, **Early Access (`1.22x`)**, and **RPG (`1.20x`)**, averaging **`12.01` DLCs** per title.
+- **Play-and-Quit Disappointments (Cluster 2):** Over-represented by **Free To Play (`1.35x`)** and **Strategy (`1.27x`)**.
+- **Short & Acclaimed Indie Gems (Cluster 0):** Over-represented by **Casual (`1.27x`)**, **Indie (`1.18x`)**, and **Adventure (`1.09x`)**.
 
-![Cluster Profiles Heatmap](outputs/figures/08_cluster_profiles_heatmap.png)
+![Behavioral Archetype Profiles Heatmap](outputs/figures/08_cluster_profiles_heatmap.png)
 
-![Playtime vs Sentiment Paradox Quadrant](outputs/figures/09_playtime_sentiment_paradox_quadrant.png)
+![Playtime vs Review Sentiment Paradox Quadrant Map](outputs/figures/09_playtime_sentiment_paradox_quadrant.png)
 
-### 4. Notable Playtime–Sentiment Paradox Exemplars (`Paradox Score`)
+### 4. Notable Playtime and Sentiment Paradox Exemplars
 
-Using the post-hoc diagnostic $\text{Paradox Score} = z(\log(1 + \text{avg\_playtime})) - z(\text{sentiment\_ratio})$ on substantial titles (`>= 1,000` reviews, `>= 15h` avg playtime, `< 65%` positive), notable real-world paradox titles include:
+Using the post-hoc diagnostic $\text{Paradox Score} = z(\log(1 + \text{avg\_playtime})) - z(\text{sentiment\_ratio})$ on titles with `>= 1,000` reviews, `>= 15h` average playtime, and `< 65%` positive reviews:
 
 | Game | Assigned Archetype | Avg Playtime | Median Playtime | Positive % | Total Reviews | Peak CCU | Paradox Score |
 |---|---|---:|---:|---:|---:|---:|---:|
-| **Feed the Cups** | Satisfied Long-Term Communities *(borderline)* | 39.7 hrs | 12.2 hrs | 29.69% | 13,208 | 1,161 | 4.787 |
-| **Towns** | Play-and-Quit Disappointments | 27.7 hrs | 22.1 hrs | 26.63% | 2,801 | 4 | 4.750 |
-| **Mirror 2: Project X** | F2P & Hardcore-Tail Paradox | 21.6 hrs | 2.6 hrs | 24.61% | 116,712 | 11 | 4.716 |
-| **ATLAS** | F2P & Hardcore-Tail Paradox | 164.4 hrs | 24.0 hrs | 47.36% | 42,534 | 468 | 4.572 |
-| **BlackShot: Mercenary Warfare FPS** | F2P & Hardcore-Tail Paradox | 261.0 hrs | 2.0 hrs | 54.18% | 3,027 | 14 | 4.431 |
-| **Bless Online** | F2P & Hardcore-Tail Paradox | 43.5 hrs | 6.5 hrs | 37.32% | 9,868 | 0 | 4.347 |
-| **PUBG: BATTLEGROUNDS** | F2P & Hardcore-Tail Paradox | 420.2 hrs | 96.5 hrs | 60.54% | 2,741,215 | 831,036 | 4.329 |
-| **Cultivation Tales** | Play-and-Quit Disappointments | 40.4 hrs | 25.0 hrs | 37.58% | 13,639 | 7 | 4.280 |
-| **Kerbal Space Program 2** | Satisfied Long-Term Communities *(borderline)* | 18.0 hrs | 13.0 hrs | 29.55% | 29,384 | 62 | 4.270 |
+| **Feed the Cups** | High-Playtime / Polarized-Sentiment Paradox | 39.7 hrs | 12.2 hrs | 29.69% | 13,208 | 1,161 | 5.574 |
+| **Towns** | High-Playtime / Polarized-Sentiment Paradox | 27.7 hrs | 22.1 hrs | 26.63% | 2,801 | 4 | 5.538 |
+| **Mirror 2: Project X** | High-Playtime / Polarized-Sentiment Paradox | 21.6 hrs | 2.6 hrs | 24.61% | 116,712 | 11 | 5.503 |
+| **ATLAS** | High-Scale Long-Term Communities *(mega-scale boundary)* | 164.4 hrs | 24.0 hrs | 47.36% | 42,534 | 468 | 5.281 |
+| **On The Road - The Truck Simulator** | High-Playtime / Polarized-Sentiment Paradox | 153.4 hrs | 3.3 hrs | 48.44% | 1,125 | 4 | 5.141 |
+| **BlackShot: Mercenary Warfare FPS** | High-Playtime / Polarized-Sentiment Paradox | 261.0 hrs | 2.0 hrs | 54.18% | 3,027 | 14 | 5.100 |
+| **Kerbal Space Program 2** | High-Playtime / Polarized-Sentiment Paradox | 18.0 hrs | 13.0 hrs | 29.55% | 29,384 | 62 | 4.970 |
+| **PUBG: BATTLEGROUNDS** | High-Scale Long-Term Communities *(mega-scale boundary)* | 420.2 hrs | 96.5 hrs | 60.54% | 2,741,215 | 831,036 | 4.967 |
+| **Cultivation Tales** | High-Playtime / Polarized-Sentiment Paradox | 40.4 hrs | 25.0 hrs | 37.58% | 13,639 | 7 | 4.963 |
+| **Life is Feudal: MMO** | High-Playtime / Polarized-Sentiment Paradox | 51.1 hrs | 3.4 hrs | 40.67% | 7,291 | 9 | 4.902 |
+| **Madden NFL 24** | High-Playtime / Polarized-Sentiment Paradox | 88.8 hrs | 34.0 hrs | 46.28% | 8,604 | 168 | 4.888 |
 
-*(Full top-15 list exported to [top_paradox_games.csv](file:///c:/Users/flexycode/Desktop/CCADMACL_GROUP9_FINAL_PROJECT/outputs/top_paradox_games.csv).)*
+*Note on mega-scale boundary titles:* Because `PC1` weights total reviews and live CCU alongside playtime, blockbuster paradox games such as **PUBG: BATTLEGROUNDS** (`2.74M` reviews, `831k` CCU) and **ATLAS** (`42.5k` reviews) sit on the upper-right boundary of Cluster 1 (*High-Scale Long-Term Communities*), while the post-hoc `paradox_score` reliably captures both Cluster 4 paradox titles and mega-scale boundary outliers. *(Full top-15 list saved in [top_paradox_games.csv](file:///c:/Users/flexycode/Desktop/CCADMACL_GROUP9_FINAL_PROJECT/outputs/top_paradox_games.csv).)*
 
 ---
 
-## Anti-Bias & Stability Audit Results
+## Anti-Bias and Stability Audit Results
 
-All six methodological integrity checks passed without artificial `96–100%` or `1.00` inflation:
+All six methodological integrity checks passed without artificial `96-100%` or `1.00` inflation:
 
 | Audit Check | Observed Result | Acceptance Criterion | Status |
 |---|---|---|---|
-| **No Degenerate / Tiny Clusters** | **5.19%** minimum cluster share | `>= 3.0%` | **PASS** |
-| **Realistic Behavioral Silhouette** | **0.1668** (Full Train) | `0.15 to 0.85` (no `>=0.95` artifact) | **PASS** |
-| **Train vs. Unseen Test Silhouette Gap** | **0.0020** (`0.1668` vs. `0.1648`) | `< 0.0300` | **PASS** |
-| **Bootstrap Resample Stability (10x 80%)** | **ARI = 0.8894** ($\pm 0.1025$), **NMI = 0.8828** | `0.70 to 0.98` (honest, non-`1.00`) | **PASS** |
-| **Out-of-Sample Holdout Agreement** | **93.62%** (`ARI = 0.8473`, `NMI = 0.8209`) | `75.0% to 96.0%` | **PASS** |
-| **Leak-Free Disjoint Metadata CV Accuracy** | **49.94%** ($\pm 0.73\%$, vs. `34.88%` baseline) | `> Baseline` and `< 95%` | **PASS** |
+| **Balanced Cluster Sizes** | **11.57%** minimum cluster share | `>= 5.0%` | **PASS** |
+| **Strong Realistic Silhouette** | **0.3634** (Full Train) / **0.3533** (Test) | `0.35 to 0.85` (no `>=0.95` artifact) | **PASS** |
+| **Train vs. Unseen Test Silhouette Gap** | **0.0101** | `< 0.0300` | **PASS** |
+| **Bootstrap Resample Stability (10x 80%)** | **ARI = 0.9131** ($\pm 0.0483$), **NMI = 0.8896** | `0.70 to 0.98` (honest, non-`1.00`) | **PASS** |
+| **Out-of-Sample Holdout Agreement** | **89.17%** (`ARI = 0.7588`, `NMI = 0.7595`) | `75.0% to 96.0%` | **PASS** |
+| **Leak-Free Disjoint Metadata CV Accuracy** | **42.06%** ($\pm 0.19\%$, vs. `34.74%` baseline) | `> Baseline` and `< 95%` | **PASS** |
 
-![Stability and Bias Audit](outputs/figures/10_stability_and_bias_audit.png)
+![Stability, Silhouette Upgrade, and Per-Cluster Audit](outputs/figures/10_stability_and_bias_audit.png)
 
 ---
 
@@ -183,39 +235,40 @@ All six methodological integrity checks passed without artificial `96–100%` or
 ```text
 CCADMACL_GROUP9_FINAL_PROJECT/
 ├── .gitignore
-├── IMPLEMENTATION_PLAN.md              # Phased project roadmap, consultation revisions & governance rules
-├── README.md                           # Project documentation & verified empirical findings
+├── IMPLEMENTATION_PLAN.md              # Phased roadmap, consultation revisions, and governance rules
+├── README.md                           # Project documentation and verified empirical findings
 ├── notebooks/
-│   └── steam_playtime_sentiment_paradox.ipynb   # Executed end-to-end analysis notebook
+│   └── steam_playtime_sentiment_paradox.ipynb   # Executed end-to-end cleaning & ML notebook
 ├── outputs/
-│   ├── figures/                        # 10 publication-ready visualizations (01–10)
-│   ├── results_summary.json            # Machine-readable verified metrics & profiles
+│   ├── figures/                        # 10 manuscript-ready visualizations (01 to 10)
+│   ├── results_summary.json            # Machine-readable verified metrics and profiles
+│   ├── steam_games_cleaned.csv         # Cleaned active dataset (11,866 games, 0 nulls)
 │   └── top_paradox_games.csv           # Top 15 high-playtime / low-sentiment paradox titles
 └── source/
     ├── asset/consultation/             # Professor consultation revision notes
     ├── docs/                           # Original proposal presentation PDF
     ├── hugging-face/                   # Local cache for Parquet shards (gitignored)
-    └── reference-demo/                 # Course reference demos (Demo_1 – Demo_5)
+    └── reference-demo/                 # Course reference demos (Demo_1 to Demo_5)
 ```
 
 ---
 
-## Reproducibility & Quickstart
+## Reproducibility and Quickstart
 
 ### Run Locally
 1. Ensure Python 3.10+ with `numpy`, `pandas`, `scipy`, `scikit-learn`, `matplotlib`, `seaborn`, `pyarrow`, `requests`, and `nbconvert` installed.
-2. Execute the notebook (automatically downloads and caches the Hugging Face Parquet shards into `source/hugging-face/` on first run):
+2. Execute the notebook (downloads and caches the Hugging Face Parquet shards into `source/hugging-face/` on first run):
    ```bash
    python -m nbconvert --to notebook --execute --inplace notebooks/steam_playtime_sentiment_paradox.ipynb --ExecutePreprocessor.timeout=600
    ```
-3. All plots and JSON/CSV summaries are saved automatically under `outputs/`.
+3. All plots, `steam_games_cleaned.csv`, `top_paradox_games.csv`, and `results_summary.json` are generated automatically inside `outputs/`.
 
 ### Run in Google Colab
-Open [steam_playtime_sentiment_paradox.ipynb](file:///c:/Users/flexycode/Desktop/CCADMACL_GROUP9_FINAL_PROJECT/notebooks/steam_playtime_sentiment_paradox.ipynb) in Colab and run all cells (the notebook downloads directly from Hugging Face via HTTPS without requiring API keys).
+Open [steam_playtime_sentiment_paradox.ipynb](file:///c:/Users/flexycode/Desktop/CCADMACL_GROUP9_FINAL_PROJECT/notebooks/steam_playtime_sentiment_paradox.ipynb) in Colab and run all cells. The notebook fetches the dataset directly from Hugging Face over HTTPS with no API keys required.
 
 ---
 
-## Limitations & Ethical / Data-Bias Notes
-- **Steam Spy & Storefront Snapshot:** `estimated_owners` and `average_playtime_forever` are observational platform aggregates; idle-farming/card-idler titles can inflate raw playtime averages (mitigated here by `playtime_skew_ratio`, winsorization, and minimum review filtering).
-- **Soft Behavioral Boundaries:** Steam games form a continuous behavioral spectrum rather than isolated islands (`Silhouette = 0.1668`), meaning borderline paradox titles (e.g., *Kerbal Space Program 2*, *Feed the Cups*) sit near cluster boundaries—captured cleanly by GMM posterior uncertainty and our post-hoc `paradox_score`.
-- **Historical Review Accumulation:** Lifetime `positive` and `negative` counts aggregate reviews since launch; sudden review-bombing or post-launch redemption arcs appear only as cumulative ratios in static snapshots.
+## Limitations and Data-Bias Notes
+- **Observational Platform Snapshot:** `estimated_owners` and `average_playtime_forever` represent cumulative storefront estimates rather than longitudinal player logs. Idle or card-farming titles can inflate raw playtime averages (mitigated here via standalone filtering, minimum review/playtime thresholds, and `1st-99th` percentile winsorization).
+- **Continuous Market Spectrum:** Active Steam games occupy a continuous engagement-sentiment space rather than isolated islands (`Silhouette = 0.3634`), so mega-scale paradox titles near cluster borders benefit from combining cluster labels with the post-hoc `paradox_score`.
+- **Cumulative Review Ratios:** Lifetime `positive` and `negative` counts aggregate reviews across a game's entire lifespan; temporary review bombing or post-launch redemption arcs appear only as cumulative ratios in static snapshots.
